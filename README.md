@@ -22,6 +22,8 @@ This repository implements a scalable cloud pipeline in `s3://elt-781504636344-a
 
 ## Architecture
 
+![SkyPulse AWS Architecture Diagram](docs/architecture-diagram.png)
+
 ```text
   [Raw Flight CSV & Local Profiling Scripts (scripts/)]
                            │
@@ -72,13 +74,13 @@ Script: `aws glue/bronze_to_silver_etl_job.py`
 - **Data Cleaning & Validation Gates**:
   - Trims whitespace and converts blank strings to `null` across 7 text columns.
 
-  - Parses `FL_DATE` using `yyyy-MM-dd` and fails fast with sample bad values if nulls appear.
+- Parses `FL_DATE` using `yyyy-MM-dd` and fails fast with sample bad values if nulls appear.
 
-  - Enforces non-null binary values (`0`/`1`) on `CANCELLED` and `DIVERTED`, and logs `CANCELLATION_CODE` inconsistencies.
+- Enforces non-null binary values (`0`/`1`) on `CANCELLED` and `DIVERTED`, and logs `CANCELLATION_CODE` inconsistencies.
 
-  - Drops exact duplicate rows and logs counts before/after deduplication.
+- Drops exact duplicate rows and logs counts before/after deduplication.
 
-  - Derives and validates `Year` (2019–2023) and `Month` (1–12), then logs yearly/monthly distributions.
+- Derives and validates `Year` (2019–2023) and `Month` (1–12), then logs yearly/monthly distributions.
 
 - **Output**: Snappy-compressed Parquet partitioned by `Year` and `Month` at `s3://elt-781504636344-ap-southeast-2-an/silver/`.
 
@@ -140,11 +142,11 @@ The project includes a live prediction web application deployed on **Amazon EC2*
 
 A two-page Power BI report connected via **ODBC**. Place both exported screenshots inside the `docs/` folder using the filenames below so they render automatically in this README:
 
-### Page 1 — Executive & Airline Delay Overview
+### Page 1: Executive & Airline Delay Overview
 
 ![Power BI Dashboard - Page 1: Executive & Airline Delay Overview](docs/pbi-page-1-overview.png)
 
-### Page 2 — Airport & Route Network Analysis
+### Page 2: Airport & Route Network Analysis
 
 ![Power BI Dashboard - Page 2: Airport & Route Network Analysis](docs/pbi-page-2-network.png)
 
@@ -181,6 +183,7 @@ A two-page Power BI report connected via **ODBC**. Place both exported screensho
 │   ├── data_quality_report.csv
 │   └── flight_data.csv
 ├── docs/
+│   ├── architecture-diagram.png
 │   ├── pbi-page-1-overview.png
 │   └── pbi-page-2-network.png
 ├── deployment.zip
